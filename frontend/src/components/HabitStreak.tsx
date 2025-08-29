@@ -50,30 +50,28 @@ const HabitStreak: React.FC<HabitStreakProps> = ({
   };
 
   return (
-    <div className="absolute top-4 right-4 bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm rounded-lg p-4 shadow-lg border border-gray-200 dark:border-gray-700">
-      <div className="flex flex-col items-center space-y-3">
-        <div className="text-center">
-          <div className="text-2xl font-bold text-brandAccent">{currentStreak}</div>
-          <div className="text-xs text-gray-600 dark:text-gray-400">Current Streak</div>
-        </div>
+    <div className="flex flex-col items-center space-y-3">
+      <div className="text-center">
+        <div className="text-2xl font-bold text-brandAccent">{currentStreak}</div>
+        <div className="text-xs text-gray-600 dark:text-gray-400">Current Streak</div>
+      </div>
         
-        <div className="text-center">
-          <div className="text-lg font-semibold text-brandLight2 dark:text-brandDark2">{maxStreak}</div>
-          <div className="text-xs text-gray-600 dark:text-gray-400">Best Streak</div>
-        </div>
+      <div className="text-center">
+        <div className="text-lg font-semibold text-brandLight2 dark:text-brandDark2">{maxStreak}</div>
+        <div className="text-xs text-gray-600 dark:text-gray-400">Best Streak</div>
+      </div>
         
-        <div className="text-center">
-          <div className="text-sm font-medium text-slate-700 dark:text-slate-300">{totalCompletions}</div>
-          <div className="text-xs text-gray-600 dark:text-gray-400">Total Completions</div>
-        </div>
+      <div className="text-center">
+        <div className="text-sm font-medium text-slate-700 dark:text-slate-300">{totalCompletions}</div>
+        <div className="text-xs text-gray-600 dark:text-gray-400">Total Completions</div>
+      </div>
         
-        <div className="flex space-x-1">
-          {generateWeekDots()}
-        </div>
+      <div className="flex space-x-1">
+        {generateWeekDots()}
+      </div>
         
-        <div className="text-xs text-gray-500 dark:text-gray-400 text-center">
-          Last 7 days
-        </div>
+      <div className="text-xs text-gray-500 dark:text-gray-400 text-center">
+        Last 7 days
       </div>
     </div>
   );
