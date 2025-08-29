@@ -3,6 +3,7 @@ import Sidebar from './components/Sidebar';
 import Home from './pages/Home';
 import ActivityModal from './components/ActivityModal';
 import EntryViewModal from './components/EntryViewModal';
+import AuthModal from './components/AuthModal';
 
 type HabitEntry = {
   id: string;
@@ -11,6 +12,13 @@ type HabitEntry = {
   notes?: string;
   completed: boolean;
   images?: string[];
+};
+
+type User = {
+  id: string;
+  name: string;
+  email: string;
+  avatar?: string;
 };
 
 // These would come from your DB - habit categories/titles
@@ -24,6 +32,9 @@ const HABIT_CATEGORIES: string[] = [
 ];
 
 const App: React.FC = () => {
+  const [user, setUser] = React.useState<User | null>(null);
+  const [isAuthenticated, setIsAuthenticated] = React.useState(false);
+  const [isAuthModalOpen, setIsAuthModalOpen] = React.useState(false);
   const [selectedHabit, setSelectedHabit] = React.useState<string | null>(null);
   const [isActivityModalOpen, setIsActivityModalOpen] = React.useState(false);
   const [isEntryViewModalOpen, setIsEntryViewModalOpen] = React.useState(false);
@@ -66,17 +77,53 @@ const App: React.FC = () => {
     },
   ]);
 
+  // Check if user is authenticated on component mount
+  React.useEffect(() => {
+    // For now, simulate checking if user is logged in
+    // In real app, this would check localStorage, cookies, or API
+    const checkAuth = () => {
+      const savedUser = localStorage.getItem('habit-tracker-user');
+      if (savedUser) {
+        try {
+          const userData = JSON.parse(savedUser);
+          setUser(userData);
+          setIsAuthenticated(true);
+        } catch (error) {
+          console.error('Error parsing saved user data:', error);
+          localStorage.removeItem('habit-tracker-user');
+        }
+      } else {
+        // Show auth modal if no user is found
+        setIsAuthModalOpen(true);
+      }
+    };
+
+    checkAuth();
+  }, []);
+
   const handleSelectHabit = (habitName: string) => {
+    if (!isAuthenticated) {
+      setIsAuthModalOpen(true);
+      return;
+    }
     setSelectedHabit(habitName === selectedHabit ? null : habitName);
   };
 
   const handleAddActivity = () => {
+    if (!isAuthenticated) {
+      setIsAuthModalOpen(true);
+      return;
+    }
     setSelectedEntry(null);
     setIsActivityModalOpen(true);
     setIsEntryViewModalOpen(false);
   };
 
   const handleEntryClick = (entry: HabitEntry) => {
+    if (!isAuthenticated) {
+      setIsAuthModalOpen(true);
+      return;
+    }
     setSelectedEntry(entry);
     setIsEntryViewModalOpen(true);
     setIsActivityModalOpen(false);
@@ -111,8 +158,10 @@ const App: React.FC = () => {
   };
 
   const handleLogoutClick = () => {
-    // placeholder for logout action
-    alert('Logout clicked');
+    setUser(null);
+    setIsAuthenticated(false);
+    localStorage.removeItem('habit-tracker-user');
+    setIsAuthModalOpen(true);
   };
 
   const handleCloseActivityModal = () => {
@@ -124,6 +173,72 @@ const App: React.FC = () => {
     setIsEntryViewModalOpen(false);
     setSelectedEntry(null);
   };
+
+  // Authentication handlers
+  const handleSignIn = (email: string, password: string) => {
+    // Mock sign in - in real app, this would call your auth API
+    const mockUser: User = {
+      id: '1',
+      name: 'Demo User',
+      email: email,
+      avatar: 'https://via.placeholder.com/40',
+    };
+    
+    setUser(mockUser);
+    setIsAuthenticated(true);
+    setIsAuthModalOpen(false);
+    localStorage.setItem('habit-tracker-user', JSON.stringify(mockUser));
+  };
+
+  const handleSignUp = (email: string, password: string, name: string) => {
+    // Mock sign up - in real app, this would call your auth API
+    const mockUser: User = {
+      id: '1',
+      name: name,
+      email: email,
+      avatar: 'https://via.placeholder.com/40',
+    };
+    
+    setUser(mockUser);
+    setIsAuthenticated(true);
+    setIsAuthModalOpen(false);
+    localStorage.setItem('habit-tracker-user', JSON.stringify(mockUser));
+  };
+
+  const handleGoogleSignIn = () => {
+    // Mock Google OAuth - in real app, this would redirect to Google
+    alert('Google OAuth will be implemented later! For now, use email sign in.');
+  };
+
+  const handleCloseAuthModal = () => {
+    // Don't allow closing if user is not authenticated
+    if (!isAuthenticated) return;
+    setIsAuthModalOpen(false);
+  };
+
+  // If not authenticated, show only the auth modal
+  if (!isAuthenticated) {
+    return (
+      <div className="min-h-screen bg-brandLight1 dark:bg-brandDark1 flex items-center justify-center">
+        <div className="text-center">
+          <h1 className="text-4xl font-bold text-slate-900 dark:text-white mb-4">
+            Habit Tracker
+          </h1>
+          <p className="text-lg text-slate-600 dark:text-slate-400 mb-8">
+            Track your habits, build consistency, achieve your goals
+          </p>
+        </div>
+        
+        <AuthModal
+          isOpen={isAuthModalOpen}
+          onClose={handleCloseAuthModal}
+          onSignIn={handleSignIn}
+          onSignUp={handleSignUp}
+          onGoogleSignIn={handleGoogleSignIn}
+        />
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen flex">
