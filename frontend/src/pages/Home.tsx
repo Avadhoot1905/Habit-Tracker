@@ -22,11 +22,11 @@ ChartJS.register(
   Legend
 );
 
-type LandingProps = {
+type HomeProps = {
   selectedHabit: string | null;
 };
 
-const Landing: React.FC<LandingProps> = ({ selectedHabit }) => {
+const Home: React.FC<HomeProps> = ({ selectedHabit }) => {
   const [todayFocus, setTodayFocus] = useState('Complete morning routine and read for 30 minutes');
   const [isEditingFocus, setIsEditingFocus] = useState(false);
   const [editFocusValue, setEditFocusValue] = useState(todayFocus);
@@ -143,7 +143,7 @@ const Landing: React.FC<LandingProps> = ({ selectedHabit }) => {
   };
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen pb-8">
       <div className="max-w-6xl mx-auto">
         {/* Welcome Section */}
         <div className="mb-8">
@@ -236,7 +236,7 @@ const Landing: React.FC<LandingProps> = ({ selectedHabit }) => {
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
           {/* Habit Streak Card */}
           <div className="lg:col-span-1">
-            <div className="bg-white dark:bg-slate-800 rounded-xl p-6 shadow-lg border border-gray-200 dark:border-gray-700 h-full">
+            <div className="bg-white dark:bg-slate-800 rounded-xl p-8 shadow-lg border border-gray-200 dark:border-gray-700 h-full">
               <HabitStreak
                 currentStreak={7}
                 maxStreak={12}
@@ -258,6 +258,4 @@ const Landing: React.FC<LandingProps> = ({ selectedHabit }) => {
   );
 };
 
-export default Landing;
-
-
+export default Home;

@@ -1,7 +1,8 @@
 import React from 'react';
 import Sidebar from './components/Sidebar';
-import Landing from './pages/Landing';
+import Home from './pages/Home';
 import ActivityModal from './components/ActivityModal';
+import EntryViewModal from './components/EntryViewModal';
 
 type HabitEntry = {
   id: string;
@@ -24,42 +25,43 @@ const HABIT_CATEGORIES: string[] = [
 
 const App: React.FC = () => {
   const [selectedHabit, setSelectedHabit] = React.useState<string | null>(null);
-  const [isModalOpen, setIsModalOpen] = React.useState(false);
+  const [isActivityModalOpen, setIsActivityModalOpen] = React.useState(false);
+  const [isEntryViewModalOpen, setIsEntryViewModalOpen] = React.useState(false);
   const [selectedEntry, setSelectedEntry] = React.useState<HabitEntry | null>(null);
   const [entries, setEntries] = React.useState<HabitEntry[]>([
     {
       id: '1',
       habitName: 'Morning Run',
       date: new Date(Date.now() - 24 * 60 * 60 * 1000), // Yesterday
-      notes: 'Ran 5km in the park, felt great!',
+      notes: 'Ran 5km in the park, felt great! **Strong performance** today.',
       completed: true,
     },
     {
       id: '2',
       habitName: 'Read 20 mins',
       date: new Date(Date.now() - 24 * 60 * 60 * 1000), // Yesterday
-      notes: 'Read chapter 3 of React book',
+      notes: 'Read chapter 3 of React book. Learning about `hooks` and state management.',
       completed: true,
     },
     {
       id: '3',
       habitName: 'Morning Run',
       date: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000), // 2 days ago
-      notes: 'Quick 3km run before work',
+      notes: 'Quick 3km run before work. *Felt a bit tired* but pushed through.',
       completed: true,
     },
     {
       id: '4',
       habitName: 'Read 20 mins',
       date: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000), // 2 days ago
-      notes: 'Continued with chapter 2',
+      notes: 'Continued with chapter 2. ### Key Takeaways:\n- Component lifecycle\n- Props vs state\n- Event handling',
       completed: false,
     },
     {
       id: '5',
       habitName: 'Meditation',
       date: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000), // 3 days ago
-      notes: '10 min breathing exercise',
+      notes: '10 min breathing exercise. Very peaceful session.',
       completed: true,
     },
   ]);
@@ -70,12 +72,21 @@ const App: React.FC = () => {
 
   const handleAddActivity = () => {
     setSelectedEntry(null);
-    setIsModalOpen(true);
+    setIsActivityModalOpen(true);
+    setIsEntryViewModalOpen(false);
   };
 
   const handleEntryClick = (entry: HabitEntry) => {
     setSelectedEntry(entry);
-    setIsModalOpen(true);
+    setIsEntryViewModalOpen(true);
+    setIsActivityModalOpen(false);
+  };
+
+  const handleEditEntry = () => {
+    if (selectedEntry) {
+      setIsEntryViewModalOpen(false);
+      setIsActivityModalOpen(true);
+    }
   };
 
   const handleSaveEntry = (entryData: Omit<HabitEntry, 'id'>) => {
@@ -84,16 +95,19 @@ const App: React.FC = () => {
       ...entryData,
     };
     setEntries(prev => [...prev, newEntry]);
+    setIsActivityModalOpen(false);
   };
 
   const handleUpdateEntry = (id: string, entryData: Omit<HabitEntry, 'id'>) => {
     setEntries(prev => prev.map(entry => 
       entry.id === id ? { ...entry, ...entryData } : entry
     ));
+    setIsActivityModalOpen(false);
   };
 
   const handleDeleteEntry = (id: string) => {
     setEntries(prev => prev.filter(entry => entry.id !== id));
+    setIsActivityModalOpen(false);
   };
 
   const handleLogoutClick = () => {
@@ -101,8 +115,13 @@ const App: React.FC = () => {
     alert('Logout clicked');
   };
 
-  const handleCloseModal = () => {
-    setIsModalOpen(false);
+  const handleCloseActivityModal = () => {
+    setIsActivityModalOpen(false);
+    setSelectedEntry(null);
+  };
+
+  const handleCloseEntryViewModal = () => {
+    setIsEntryViewModalOpen(false);
     setSelectedEntry(null);
   };
 
@@ -119,17 +138,26 @@ const App: React.FC = () => {
         />
       </div>
       <div className="flex-1 p-6 bg-brandLight1 dark:bg-brandDark1">
-        <Landing selectedHabit={selectedHabit} />
+        <Home selectedHabit={selectedHabit} />
       </div>
       
+      {/* Activity Modal for adding/editing entries */}
       <ActivityModal
-        isOpen={isModalOpen}
-        onClose={handleCloseModal}
+        isOpen={isActivityModalOpen}
+        onClose={handleCloseActivityModal}
         onSave={handleSaveEntry}
         onUpdate={handleUpdateEntry}
         onDelete={handleDeleteEntry}
         entry={selectedEntry}
         habitCategories={HABIT_CATEGORIES}
+      />
+
+      {/* Entry View Modal for viewing existing entries */}
+      <EntryViewModal
+        isOpen={isEntryViewModalOpen}
+        onClose={handleCloseEntryViewModal}
+        entry={selectedEntry}
+        onEdit={handleEditEntry}
       />
     </div>
   );
